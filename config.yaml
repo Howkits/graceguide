@@ -1,0 +1,6 @@
+# GraceGuide 运行配置（P0）
+window:
+  x: null  # null = 首次启动时自动置于屏幕右下角
+  y: null
+whisper:
+  fade_seconds: 12
