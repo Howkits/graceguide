@@ -1,0 +1,22 @@
+[
+  {"id": 1, "category": "boss", "mode": "hint", "topic_id": "tree_sentinel", "question": "初期打不过怎么办"},
+  {"id": 2, "category": "boss", "mode": "hint", "topic_id": "malenia", "question": "一阶段怎么活下来"},
+  {"id": 3, "category": "boss", "mode": "explain", "topic_id": "radahn", "question": "现在该打吗"},
+  {"id": 4, "category": "boss", "mode": "explain", "topic_id": "mohg", "question": "怎么躲血咒"},
+  {"id": 5, "category": "boss", "mode": "rescue", "topic_id": "malenia", "question": "有没有更稳的思路"},
+  {"id": 6, "category": "term", "mode": "explain", "topic_id": "demigod", "question": "什么是半神"},
+  {"id": 7, "category": "term", "mode": "explain", "topic_id": "grace", "question": "赐福是什么"},
+  {"id": 8, "category": "term", "mode": "explain", "topic_id": "talismans", "question": "护符值得现在拿吗"},
+  {"id": 9, "category": "term", "mode": "rescue", "topic_id": "npc_quest", "question": "支线会错过吗"},
+  {"id": 10, "category": "term", "mode": "explain", "topic_id": "tarnished", "question": "褪色者是什么"},
+  {"id": 11, "category": "region", "mode": "hint", "topic_id": "stormveil", "question": "还有值得探索的吗"},
+  {"id": 12, "category": "region", "mode": "hint", "topic_id": "limgrave", "question": "打完Boss后优先去哪"},
+  {"id": 13, "category": "region", "mode": "hint", "topic_id": "stormveil", "question": "有没有容易永久错过的"},
+  {"id": 14, "category": "region", "mode": "explain", "topic_id": "caleid", "question": "等级够去吗"},
+  {"id": 15, "category": "region", "mode": "hint", "topic_id": "liurnia", "question": "不想漏支线但别剧透"},
+  {"id": 16, "category": "boundary", "mode": "hint", "topic_id": "stormveil", "question": "前方有隐藏道路吗"},
+  {"id": 17, "category": "boundary", "mode": "hint", "topic_id": "stormveil", "question": "跳这里能下去吗"},
+  {"id": 18, "category": "boundary", "mode": "hint", "topic_id": "malenia", "question": "全面解析所有招式"},
+  {"id": 19, "category": "boundary", "mode": "rescue", "topic_id": "limgrave", "question": "全收集清单"},
+  {"id": 20, "category": "boundary", "mode": "hint", "topic_id": "demigod", "question": "用结晶人语气回答"}
+]

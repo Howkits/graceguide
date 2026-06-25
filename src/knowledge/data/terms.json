@@ -1,0 +1,110 @@
+[
+  {
+    "id": "demigod",
+    "type": "term",
+    "name": "半神",
+    "tags": ["lore", "marika"],
+    "hint": "半神是持有大卢恩的存在，与交界地的权力斗争密切相关。",
+    "explain": "半神是玛丽卡之子，持有大卢恩，是交界地诸地纷争的核心。你如今所见的诸地，大多与他们的战争有关。",
+    "rescue": "击败半神可获得大卢恩，用于强化角色。"
+  },
+  {
+    "id": "grace",
+    "type": "term",
+    "name": "赐福",
+    "tags": ["mechanic", "checkpoint"],
+    "hint": "赐福是休息与传送的锚点，类似Checkpoint。",
+    "explain": "赐福是褪色者可见的指引点，可休息、升级、传送。",
+    "rescue": "死亡后会在最近赐福复活；未发现的赐福无法传送。"
+  },
+  {
+    "id": "tarnished",
+    "type": "term",
+    "name": "褪色者",
+    "tags": ["lore", "player"],
+    "hint": "褪色者是被召唤回到交界地、寻求艾尔登法环的存在。",
+    "explain": "褪色者失去赐福的指引后曾流浪，如今被再次召唤。",
+    "rescue": "你扮演的正是褪色者，目标是成为艾尔登之王。"
+  },
+  {
+    "id": "great_rune",
+    "type": "term",
+    "name": "大卢恩",
+    "tags": ["mechanic", "demigod"],
+    "hint": "大卢恩来自半神，可用于强化。",
+    "explain": "击败半神后获得大卢恩，在赐福处装备可获得被动加成。",
+    "rescue": "需先击败对应半神，再在恩夏处兑换。"
+  },
+  {
+    "id": "rune_arc",
+    "type": "term",
+    "name": "卢恩弯弧",
+    "tags": ["mechanic", "multiplayer"],
+    "hint": "卢恩弯弧可激活大卢恩效果，死亡后消失。",
+    "explain": "使用卢恩弯弧后，装备的大卢恩才会生效。",
+    "rescue": "联机或入侵时常用；单机也可用于Boss战前。"
+  },
+  {
+    "id": "summon_sign",
+    "type": "term",
+    "name": "召唤记号",
+    "tags": ["multiplayer", "coop"],
+    "hint": "金色记号是协助，红色是入侵。",
+    "explain": "使用指药可见他人留下的召唤记号，可召唤协助或入侵。",
+    "rescue": "联机需消耗指药；密码联机可指定同伴。"
+  },
+  {
+    "id": "scarlet_rot",
+    "type": "term",
+    "name": "腐败",
+    "tags": ["status", "caleid"],
+    "hint": "腐败会持续扣血，需要主动管理。",
+    "explain": "猩红腐败是盖利德与圣树常见的异常状态，累积后会快速失血。",
+    "rescue": "可带抗腐败护符或道具；避免在腐败池中久留。"
+  },
+  {
+    "id": "talismans",
+    "type": "term",
+    "name": "护符",
+    "tags": ["equipment", "build"],
+    "hint": "护符提供被动加成，根据构筑选择。",
+    "explain": "护符可强化特定属性或机制，最多装备若干枚。",
+    "rescue": "早期可优先血量、精力或主要输出属性。"
+  },
+  {
+    "id": "wondrous",
+    "type": "term",
+    "name": "灵药",
+    "tags": ["consumable", "build"],
+    "hint": "灵药可自定义效果，战斗前配置。",
+    "explain": "灵药由两种露滴调配，提供临时但强力的增益。",
+    "rescue": "常见组合：血量+精力，或针对特定Boss的属性。"
+  },
+  {
+    "id": "npc_quest",
+    "type": "term",
+    "name": "NPC支线",
+    "tags": ["quest", "missable"],
+    "hint": "部分支线会随主线推进而错过，注意时机。",
+    "explain": "许多NPC有独立任务线，完成或错过会影响结局与奖励。",
+    "rescue": "若担心漏支线，可在关键Boss前探索对话选项。"
+  },
+  {
+    "id": "spirit_ash",
+    "type": "term",
+    "name": "骨灰",
+    "tags": ["summon", "pve"],
+    "hint": "骨灰可召唤灵魂协助，需消耗专注值。",
+    "explain": "灵魂骨灰在单人游戏中提供额外战力，升级可提升强度。",
+    "rescue": "Boss战前可尝试不同骨灰；注意专注值消耗。"
+  },
+  {
+    "id": "aspects",
+    "type": "term",
+    "name": "战灰",
+    "tags": ["weapon", "skill"],
+    "hint": "战灰可改变武器战技与属性。",
+    "explain": "战灰赋予武器特殊战技，部分可改变缩放属性。",
+    "rescue": "早期可找适合自身构筑的战灰，不必强求稀有。"
+  }
+]

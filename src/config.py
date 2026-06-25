@@ -13,6 +13,23 @@ LOCAL_CONFIG_PATH = PROJECT_ROOT / "config.local.yaml"
 DEFAULT_CONFIG: dict[str, Any] = {
     "window": {"x": None, "y": None},
     "whisper": {"fade_seconds": 12},
+    "logging": {"enabled": True, "directory": "logs"},
+    "hotkey": {"enabled": True, "modifiers": ["alt"], "key": "g"},
+    "screenshot": {"enabled": True, "max_width": 1280},
+    "preferences": {
+        "last_topic_id": None,
+        "include_screenshot": True,
+        "in_combat": False,
+    },
+    "llm": {
+        "provider": "deepseek",
+        "api_key": "",
+        "base_url": "https://api.deepseek.com",
+        "model": "deepseek-v4-flash",
+        "max_tokens": 120,
+        "temperature": 0.4,
+        "vision_enabled": True,
+    },
 }
 
 
@@ -37,13 +54,38 @@ def load_config() -> dict[str, Any]:
     return config
 
 
+def _load_local_config() -> dict[str, Any]:
+    if not LOCAL_CONFIG_PATH.exists():
+        return {}
+    with LOCAL_CONFIG_PATH.open(encoding="utf-8") as handle:
+        return yaml.safe_load(handle) or {}
+
+
+def _save_local_config(local: dict[str, Any]) -> None:
+    with LOCAL_CONFIG_PATH.open("w", encoding="utf-8") as handle:
+        yaml.safe_dump(local, handle, allow_unicode=True, sort_keys=False)
+
+
 def save_window_position(x: int, y: int) -> None:
-    local: dict[str, Any] = {}
-    if LOCAL_CONFIG_PATH.exists():
-        with LOCAL_CONFIG_PATH.open(encoding="utf-8") as handle:
-            local = yaml.safe_load(handle) or {}
+    local = _load_local_config()
     window = local.setdefault("window", {})
     window["x"] = x
     window["y"] = y
-    with LOCAL_CONFIG_PATH.open("w", encoding="utf-8") as handle:
-        yaml.safe_dump(local, handle, allow_unicode=True, sort_keys=False)
+    _save_local_config(local)
+
+
+def save_preferences(
+    *,
+    last_topic_id: str | None = None,
+    include_screenshot: bool | None = None,
+    in_combat: bool | None = None,
+) -> None:
+    local = _load_local_config()
+    prefs = local.setdefault("preferences", {})
+    if last_topic_id is not None:
+        prefs["last_topic_id"] = last_topic_id
+    if include_screenshot is not None:
+        prefs["include_screenshot"] = include_screenshot
+    if in_combat is not None:
+        prefs["in_combat"] = in_combat
+    _save_local_config(local)

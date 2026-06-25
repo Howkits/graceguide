@@ -1,0 +1,101 @@
+[
+  {
+    "id": "limgrave",
+    "type": "region",
+    "name": "宁姆格福",
+    "tags": ["starter", "south"],
+    "hint": "这里适合熟悉基础节奏，不必急于挑战明显过强的敌人。",
+    "explain": "宁姆格福是褪色者苏醒后的起始区域，资源与敌人强度相对温和。",
+    "rescue": "可先向南探索，提升等级后再挑战北方强敌。"
+  },
+  {
+    "id": "stormveil",
+    "type": "region",
+    "name": "史东薇尔城",
+    "tags": ["castle", "main", "explore"],
+    "hint": "这区域还有未探明的支路，值得在离开前再转一圈。",
+    "explain": "史东薇尔是早期主线城堡，结构复杂，容易漏掉支路与隐藏内容。",
+    "rescue": "若卡关，可先清理城堡外围再进内部；注意高处与断墙后的路径。"
+  },
+  {
+    "id": "liurnia",
+    "type": "region",
+    "name": "利耶尼亚",
+    "tags": ["lake", "magic", "main"],
+    "hint": "湖区敌人偏魔法与远程，注意掩体与距离。",
+    "explain": "利耶尼亚以学院与魔法敌人为主，探索时注意水下与高处。",
+    "rescue": "可先完成学院主线或提升魔抗后再深入。"
+  },
+  {
+    "id": "caleid",
+    "type": "region",
+    "name": "盖利德",
+    "tags": ["scarlet", "hard", "optional"],
+    "hint": "此地的腐败与强度都偏高，若感吃力可先他处成长。",
+    "explain": "盖利德敌人强度高，腐败机制会累积压力。",
+    "rescue": "可先做红狮子城支线；避免在腐败过重时久留。"
+  },
+  {
+    "id": "altus",
+    "type": "region",
+    "name": "亚坛高原",
+    "tags": ["mid", "main"],
+    "hint": "进入王城前的过渡区域，敌人强度明显提升。",
+    "explain": "亚坛高原连接多处主线，是中期核心探索区。",
+    "rescue": "建议武器强化至+10左右再深入；注意双Boss与埋伏。"
+  },
+  {
+    "id": "capital",
+    "type": "region",
+    "name": "王城罗德尔",
+    "tags": ["endgame", "main"],
+    "hint": "王城结构复杂，赐福间距大，注意路线选择。",
+    "explain": "王城是后期主线区域，敌人密集且强度高。",
+    "rescue": "可先激活多处赐福再推进；注意隐藏电梯与支路。"
+  },
+  {
+    "id": "mountaintop",
+    "type": "region",
+    "name": "巨人山顶",
+    "tags": ["snow", "main"],
+    "hint": "寒冷与能见度会影响节奏，保持耐心读招。",
+    "explain": "巨人山顶是烧树前的关键区域，环境恶劣。",
+    "rescue": "可带抗寒道具；火焰巨人前确保补给充足。"
+  },
+  {
+    "id": "peninsula",
+    "type": "region",
+    "name": "啜泣半岛",
+    "tags": ["early", "optional", "south"],
+    "hint": "半岛强度适中，适合早期积累资源与经验。",
+    "explain": "啜泣半岛在宁姆格福南侧，许多玩家会早期探索。",
+    "rescue": "可完成摩恩城支线；注意Boss前的小怪埋伏。"
+  },
+  {
+    "id": "caelid_underground",
+    "type": "region",
+    "name": "盖利德地下",
+    "tags": ["optional", "starscourge"],
+    "hint": "地下区域结构重复，注意标记已探索路径。",
+    "explain": "盖利德地下连接多处Boss与支线。",
+    "rescue": "可先做碎星支线召集协助；注意腐败与陷阱。"
+  },
+  {
+    "id": "deeproot",
+    "type": "region",
+    "name": "深根底层",
+    "tags": ["optional", "endgame"],
+    "hint": "此区域与特定支线相关，探索前确认进度。",
+    "explain": "深根底层是隐藏区域，需要特定条件进入。",
+    "rescue": "若迷路，可先回到最近赐福重新规划路线。"
+  },
+  {
+    "id": "consecrated",
+    "type": "region",
+    "name": "圣树",
+    "tags": ["dlc", "endgame"],
+    "hint": "圣树敌人强度极高，确保构筑与补给充足。",
+    "explain": "圣树是DLC后期区域，腐败与敌人密度都很高。",
+    "rescue": "可先做圣树前哨站；注意腐败累积与连续战斗。"
+  }
+]

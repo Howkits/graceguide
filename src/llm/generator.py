@@ -1,0 +1,137 @@
+from __future__ import annotations
+
+import re
+import time
+from typing import Any
+
+from src.config import load_config
+from src.knowledge.rag import KnowledgeBase
+from src.llm.client import DeepSeekClient
+from src.llm.prompts import build_system_prompt, build_user_prompt
+from src.llm.types import WhisperRequest
+from src.logging.whisper_log import log_whisper_session, sanitize_llm_config
+
+MAX_SENTENCES = 4
+COMBAT_MAX_SENTENCES = 2
+
+
+def _post_process(text: str, *, in_combat: bool = False) -> str:
+    max_sentences = COMBAT_MAX_SENTENCES if in_combat else MAX_SENTENCES
+    cleaned = text.replace("```", "").strip()
+    cleaned = re.sub(r"^[\-*•\d]+[\.\)、]\s*", "", cleaned, flags=re.MULTILINE)
+    cleaned = re.sub(r"\n+", " ", cleaned)
+    parts = re.split(r"(?<=[。！？])", cleaned)
+    sentences = [part.strip() for part in parts if part.strip()]
+    if len(sentences) > max_sentences:
+        sentences = sentences[:max_sentences]
+    return "".join(sentences) if sentences else "此处赐福未能看清，不妨再试一次。"
+
+
+class WhisperGenerator:
+    def __init__(self, knowledge: KnowledgeBase | None = None) -> None:
+        self._knowledge = knowledge or KnowledgeBase()
+        self._client: DeepSeekClient | None = None
+
+    def _get_client(self) -> DeepSeekClient:
+        if self._client is None:
+            self._client = DeepSeekClient()
+        return self._client
+
+    def _log_session(
+        self,
+        request: WhisperRequest,
+        *,
+        status: str,
+        response: str,
+        duration_ms: int,
+        rag_context: str = "",
+        raw_response: str = "",
+        error: str = "",
+    ) -> None:
+        config = load_config()
+        log_whisper_session(
+            {
+                "status": status,
+                "request": {
+                    "mode": request.mode.value,
+                    "topic_id": request.topic_id,
+                    "topic_name": request.topic_name,
+                    "topic_type": request.topic_type,
+                    "question": request.question,
+                    "include_screenshot": request.include_screenshot,
+                    "in_combat": request.in_combat,
+                    "has_screenshot": request.screenshot_png is not None,
+                },
+                "llm": sanitize_llm_config(config.get("llm", {})),
+                "rag_context": rag_context,
+                "raw_response": raw_response,
+                "response": response,
+                "duration_ms": duration_ms,
+                "error": error,
+            }
+        )
+
+    def generate(self, request: WhisperRequest) -> str:
+        started = time.perf_counter()
+        entry = self._knowledge.get_entry(request.topic_id)
+        if entry is None:
+            response = "此处赐福未能看清，不妨再试一次。"
+            self._log_session(
+                request,
+                status="not_found",
+                response=response,
+                duration_ms=int((time.perf_counter() - started) * 1000),
+                error="topic_not_found",
+            )
+            return response
+
+        context = self._knowledge.build_context(entry, request.mode, request.question)
+        system_prompt = build_system_prompt(request.mode, in_combat=request.in_combat)
+        has_screenshot = request.screenshot_png is not None
+        user_prompt = build_user_prompt(request, context, has_screenshot=has_screenshot)
+
+        config = load_config()
+        max_tokens = int(config.get("llm", {}).get("max_tokens", 120))
+        if request.in_combat:
+            max_tokens = min(max_tokens, 80)
+
+        try:
+            raw = self._get_client().complete(
+                system_prompt,
+                user_prompt,
+                image_png=request.screenshot_png,
+                max_tokens=max_tokens,
+            )
+        except ValueError as exc:
+            response = str(exc)
+            self._log_session(
+                request,
+                status="config_error",
+                response=response,
+                duration_ms=int((time.perf_counter() - started) * 1000),
+                rag_context=context,
+                error=response,
+            )
+            return response
+        except Exception as exc:
+            response = "赐福暂无法回应，请稍后再试。"
+            self._log_session(
+                request,
+                status="error",
+                response=response,
+                duration_ms=int((time.perf_counter() - started) * 1000),
+                rag_context=context,
+                error=str(exc),
+            )
+            return response
+
+        final = _post_process(raw, in_combat=request.in_combat)
+        self._log_session(
+            request,
+            status="ok",
+            response=final,
+            duration_ms=int((time.perf_counter() - started) * 1000),
+            rag_context=context,
+            raw_response=raw,
+        )
+        return final

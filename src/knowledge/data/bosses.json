@@ -1,0 +1,110 @@
+[
+  {
+    "id": "tree_sentinel",
+    "type": "boss",
+    "name": "大树守卫",
+    "tags": ["limgrave", "early", "horse"],
+    "hint": "初期硬拼不划算。它的威胁主要在冲锋节奏与范围，先观察再动。",
+    "explain": "大树守卫攻击范围大、压迫感强，但初期玩家火力往往不足。",
+    "rescue": "建议先向南探索，提升等级和装备后再来。这不是退却，是为之后能稳稳接下冲锋。"
+  },
+  {
+    "id": "margit",
+    "type": "boss",
+    "name": "恶兆妖鬼玛尔基特",
+    "tags": ["stormveil", "early", "main"],
+    "hint": "别被连段吓到。重点看它跳起砸地后的后摇，以及杖击的节奏。",
+    "explain": "玛尔基特是史东薇尔前的门槛，考验读招而非输出。",
+    "rescue": "二阶段前可先熟悉一阶段起手；若仍吃力，可先提升武器等级与血量。"
+  },
+  {
+    "id": "godrick",
+    "type": "boss",
+    "name": "接肢葛瑞克",
+    "tags": ["stormveil", "demigod", "main"],
+    "hint": "一阶段注意它的抓取与范围斩，别在脚下贪刀。",
+    "explain": "葛瑞克是史东薇尔主线的半神，击败后可获得大卢恩。",
+    "rescue": "可带火属性或出血构筑；二阶段龙焰前摇较长，看清再滚。"
+  },
+  {
+    "id": "rennala",
+    "type": "boss",
+    "name": "满月女王蕾娜菈",
+    "tags": ["liurnia", "demigod", "magic"],
+    "hint": "第一阶段找发光Student，别追本体。第二阶段注意追踪魔法与范围技。",
+    "explain": "蕾娜菈是学院主线Boss，击败后可洗点与推进剧情。",
+    "rescue": "一阶段优先清Student；二阶段可贴脸打断部分施法，注意翻滚时机。"
+  },
+  {
+    "id": "radahn",
+    "type": "boss",
+    "name": "碎星拉塔恩",
+    "tags": ["caleid", "demigod", "optional"],
+    "hint": "若你仍觉吃力，先确认是否过早前来。它的压迫来自范围与节奏，不是单纯血量。",
+    "explain": "拉塔恩是可选的强力半神，许多玩家会稍后再挑战。",
+    "rescue": "可先做支线召集协助；骑马作战、拉远距离读招，比硬拼更有效。"
+  },
+  {
+    "id": "malenia",
+    "type": "boss",
+    "name": "玛莲妮亚",
+    "tags": ["dlc", "waterfowl", "hardest"],
+    "hint": "一阶段的威胁主要在节奏，不在输出。先看清水鸟前的小跳，再决定什么时候出刀。",
+    "explain": "玛莲妮亚会积累腐败，拖得越久压力越大。",
+    "rescue": "一阶段建议拉开距离读招，水鸟前有小跳预兆；别在无把握时贪刀。"
+  },
+  {
+    "id": "morgott",
+    "type": "boss",
+    "name": "恶兆王蒙格",
+    "tags": ["capital", "main"],
+    "hint": "它的连招节奏比看起来慢，等收招再动，别连续翻滚耗尽精力。",
+    "explain": "蒙格是王城主线Boss，机制与玛尔基特有相似之处。",
+    "rescue": "可带圣属性或出血；注意它的光翼斩范围，保持中距离观察。"
+  },
+  {
+    "id": "fire_giant",
+    "type": "boss",
+    "name": "火焰巨人",
+    "tags": ["mountaintop", "main"],
+    "hint": "重点不是输出，而是看懂滚球与砸地节奏。坐骑能帮你拉开距离。",
+    "explain": "火焰巨人是烧树前的关键Boss，战斗偏耐力与读招。",
+    "rescue": "二阶段注意滚球方向；可绕到侧面攻击，避免正面硬吃。"
+  },
+  {
+    "id": "radagon",
+    "type": "boss",
+    "name": "拉达冈",
+    "tags": ["endgame", "main"],
+    "hint": "它的锤击节奏快但仍有规律，别在连段中乱滚。",
+    "explain": "拉达冈是最终战第一阶段，攻击频率高、压迫感强。",
+    "rescue": "保持冷静读锤击节奏；必要时可带圣瓶与减伤护符。"
+  },
+  {
+    "id": "beast_clergyman",
+    "type": "boss",
+    "name": "野兽祭司",
+    "tags": ["bestial", "optional"],
+    "hint": "它的攻击前摇短，重点在看清起手而非贪输出。",
+    "explain": "野兽祭司与死眠支线相关，击败后可推进特定剧情。",
+    "rescue": "可带圣属性；注意它的快速连击，留出精力应对。"
+  },
+  {
+    "id": "astel",
+    "type": "boss",
+    "name": "暗星艾丝缇",
+    "tags": ["lake", "optional", "magic"],
+    "hint": "它的范围技多，保持距离观察再动。",
+    "explain": "艾丝缇是隐藏区域Boss，击败后可获得特定奖励。",
+    "rescue": "注意陨石与范围爆炸；可带远程或长武器。"
+  },
+  {
+    "id": "mohg",
+    "type": "boss",
+    "name": "蒙格",
+    "tags": ["sewer", "optional", "bleed"],
+    "hint": "血咒需要持续观察自身状态，别在诅咒叠加时硬撑。",
+    "explain": "蒙格的血咒会随时间叠加，需要主动管理。",
+    "rescue": "可带净化类道具；注意它的血池与抓取，保持移动。"
+  }
+]

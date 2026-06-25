@@ -1,6 +1,27 @@
-# GraceGuide 运行配置（P0）
+# GraceGuide 运行配置
 window:
-  x: null  # null = 首次启动时自动置于屏幕右下角
+  x: null
   y: null
 whisper:
   fade_seconds: 12
+logging:
+  enabled: true
+  directory: logs
+hotkey:
+  enabled: true
+  modifiers: ["alt"]
+  key: "g"
+screenshot:
+  enabled: true
+  max_width: 1280
+preferences:
+  last_topic_id: null
+  include_screenshot: true
+  in_combat: false
+llm:
+  provider: deepseek
+  base_url: "https://api.deepseek.com"
+  model: "deepseek-v4-flash"
+  max_tokens: 120
+  temperature: 0.4
+  vision_enabled: true

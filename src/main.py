@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import sys
 
+from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtGui import QGuiApplication
 from PyQt6.QtWidgets import QApplication
 
 from src.config import load_config, save_window_position
+from src.input.hotkey import GlobalHotkey
 from src.ui.grace_widget import COMPACT_HEIGHT, COMPACT_WIDTH, GraceWidget
 from src.ui.window_utils import apply_overlay_window, configure_overlay_app, finalize_overlay
 
@@ -19,6 +21,10 @@ def _default_position(app: QGuiApplication) -> tuple[int, int]:
     x = geometry.right() - COMPACT_WIDTH - margin
     y = geometry.bottom() - COMPACT_HEIGHT - margin
     return x, y
+
+
+class HotkeyBridge(QObject):
+    activated = pyqtSignal()
 
 
 def run() -> int:
@@ -44,6 +50,12 @@ def run() -> int:
         save_window_position(x, y)
 
     window.moved.connect(persist_position)
+
+    bridge = HotkeyBridge()
+    hotkey = GlobalHotkey(on_activate=bridge.activated.emit)
+    hotkey.start()
+    bridge.activated.connect(window.open_menu_from_hotkey)
+    app.aboutToQuit.connect(hotkey.stop)
 
     return app.exec()
 

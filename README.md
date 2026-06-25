@@ -14,11 +14,18 @@
 
 ## 状态
 
-**当前阶段**：P0 — 赐福悬浮窗形态验证
+**当前阶段**：P2 — 热键 + 截图 + 场景规则
 
-## 快速开始（P0）
+## 快速开始
 
-### macOS / Linux
+### 1. 配置 API Key
+
+```bash
+cp config.local.yaml.example config.local.yaml
+# 编辑 config.local.yaml，填入 DeepSeek API Key
+```
+
+### 2. macOS / Linux
 
 ```bash
 python3 -m venv .venv
@@ -38,21 +45,64 @@ python -m src.main
 
 或双击 `run.bat`（需先创建 `.venv` 并安装依赖）。
 
-### P0 操作说明
+### P2 操作说明
 
 | 操作 | 效果 |
 |------|------|
-| **左键点击赐福光点** | 显示下一条占位低语（12 秒后淡出） |
+| **左键点击赐福光点** | 打开三档菜单（点拨 / 解释 / 救急） |
+| **Alt+G** | 同上（可配置，见 `config.yaml` → `hotkey`） |
+| **选择对象 + 寻求低语** | 调用 DeepSeek 生成真实回答 |
+| **附带截图** | 提交时截取主屏并随请求发送（需 `vision_enabled: true`） |
+| **战斗中** | 回复限制为最多 2 句，极简可执行 |
 | **拖拽光点** | 移动窗口位置（自动保存） |
 | **鼠标悬停文字** | 暂停淡出 |
 | **右键点击光点** | 退出 |
+| **Esc** | 关闭菜单 |
 
-验收标准：长时间游玩时愿意常开，不遮挡关键 HUD。
+上次选择的区域/Boss 会自动记住（`config.local.yaml` → `preferences.last_topic_id`）。
 
-## 技术栈（计划）
+### macOS 热键权限
+
+全局热键（pynput）需要 **系统设置 → 隐私与安全性 → 辅助功能** 中允许运行 GraceGuide 的终端或 Python。
+
+## 会话日志
+
+每次「寻求低语」会自动写入 `logs/whispers.jsonl`（已在 `.gitignore`，不会进 Git）。
+
+每条记录包含：
+- 询问：模式、对象、问题、是否截图/战斗中
+- 配置：模型、temperature、max_tokens（不含 API Key）
+- 检索上下文、原始回答、最终低语
+- 耗时与状态
+
+可在 `config.local.yaml` 关闭：
+
+```yaml
+logging:
+  enabled: false
+```
+
+## 配置参考
+
+```yaml
+hotkey:
+  enabled: true
+  modifiers: ["alt"]   # macOS 可用 ["cmd"]
+  key: "g"
+
+screenshot:
+  enabled: true
+  max_width: 1280
+
+llm:
+  vision_enabled: true   # 关闭则仅文本，不发送截图
+```
+
+## 技术栈
 
 - Python 3.11+ / PyQt6
-- 法环知识库 RAG + LLM API
+- pynput（全局热键）+ mss（截图）
+- 法环知识库 RAG + DeepSeek V4 Flash
 - 屏幕截图 + 外部 overlay（非侵入，不读内存）
 
 ## 许可证

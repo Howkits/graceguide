@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from typing import Callable
 
 from PyQt6.QtCore import (
@@ -9,6 +10,7 @@ from PyQt6.QtCore import (
     QPointF,
     QPropertyAnimation,
     QRect,
+    QThread,
     QTimer,
     Qt,
     pyqtSignal,
@@ -25,32 +27,29 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import QApplication, QWidget
 
+from src.input.screenshot import capture_primary_monitor
+from src.knowledge.rag import KnowledgeBase
+from src.llm.types import WhisperRequest
+from src.ui.menu import GraceMenu
 from src.ui.window_utils import apply_overlay_window, present_overlay
-
-# P0 占位低语 — 来自 PERSONA.md 示例
-SAMPLE_WHISPERS = [
-    "一阶段的威胁主要在节奏，不在输出。先看清水鸟前的小跳，再决定什么时候出刀。",
-    "若仍被压制，就拉开距离，别急着结束这场试炼。",
-    "这区域还有未探明的支路，值得在离开前再转一圈。",
-    "以你现在的火力，硬拼不划算。先向南探索，提升等级和装备后再来。",
-    "半神是玛丽卡之子，持有大卢恩的存在。你如今所见的诸地，大多与他们的战争有关。",
-]
+from src.ui.worker import WhisperWorker
 
 ORB_RADIUS = 14
-ORB_GLOW_RADIUS = 34  # 光晕半径，须完全落在窗口内以避免裁切黑边
-ORB_EDGE_INSET = ORB_GLOW_RADIUS + 6  # 光心距窗口右/下边缘
+ORB_GLOW_RADIUS = 34
+ORB_EDGE_INSET = ORB_GLOW_RADIUS + 6
 COMPACT_WIDTH = ORB_EDGE_INSET + ORB_GLOW_RADIUS + 4
 COMPACT_HEIGHT = COMPACT_WIDTH
 BUBBLE_MAX_WIDTH = 260
 TEXT_PADDING = 4
 ORB_GAP = 14
+MENU_GAP = 10
 CLICK_THRESHOLD_PX = 6
 FADE_IN_MS = 380
 FADE_OUT_MS = 420
+LOADING_TEXT = "赐福凝望中……"
 
 
 def _draw_grace_orb(painter: QPainter, center: QPointF, radius: float, glow: float) -> None:
-    """自绘赐福光点，避免多层半透明圆叠加产生矩形裁切边。"""
     outer = QRadialGradient(center, ORB_GLOW_RADIUS)
     outer.setColorAt(0.0, QColor(255, 230, 140, int(55 * glow)))
     outer.setColorAt(0.45, QColor(232, 197, 71, int(28 * glow)))
@@ -68,8 +67,6 @@ def _draw_grace_orb(painter: QPainter, center: QPointF, radius: float, glow: flo
 
 
 class WhisperBubble(QWidget):
-    """独立浮窗：自绘低语文字，无 QGraphicsEffect 以避免透明窗口黑边。"""
-
     fade_out_finished = pyqtSignal()
 
     def __init__(
@@ -193,8 +190,6 @@ class WhisperBubble(QWidget):
 
 
 class GraceWidget(QWidget):
-    """置顶透明窗：绘制摇曳赐福光点，点击显示低语。"""
-
     moved = pyqtSignal(int, int)
 
     def __init__(
@@ -206,16 +201,19 @@ class GraceWidget(QWidget):
         super().__init__(parent)
         self._on_request_quit = on_request_quit
         self._phase = 0.0
-        self._whisper_index = 0
         self._dragging = False
         self._drag_offset = QPoint()
         self._press_pos = QPoint()
+        self._worker: WhisperWorker | None = None
+        self._knowledge = KnowledgeBase()
 
         self.setFixedSize(COMPACT_WIDTH, COMPACT_HEIGHT)
         apply_overlay_window(self)
         self.setMouseTracking(True)
 
         self._bubble = WhisperBubble(fade_seconds, position_fn=self._position_bubble)
+        self._menu = GraceMenu(self._knowledge, position_fn=self._position_menu)
+        self._menu.submitted.connect(self._on_whisper_requested)
 
         self._anim_timer = QTimer(self)
         self._anim_timer.timeout.connect(self._tick_animation)
@@ -227,6 +225,10 @@ class GraceWidget(QWidget):
 
     def _orb_center(self) -> QPointF:
         return QPointF(self.width() - ORB_EDGE_INSET, self.height() - ORB_EDGE_INSET)
+
+    def _orb_global_point(self) -> QPoint:
+        center = self._orb_center()
+        return self.mapToGlobal(QPoint(int(center.x()), int(center.y())))
 
     def _orb_rect(self) -> tuple[QPointF, float]:
         sway_x = math.sin(self._phase * 1.3) * 2.5
@@ -242,26 +244,38 @@ class GraceWidget(QWidget):
         dy = pos.y() - center.y()
         return (dx * dx + dy * dy) <= (radius + 8) ** 2
 
+    def _clamp_to_screen(self, x: int, y: int, width: int, height: int) -> tuple[int, int]:
+        screen = QApplication.primaryScreen()
+        if screen is None:
+            return x, y
+        bounds = screen.availableGeometry()
+        x = max(bounds.left() + 8, min(x, bounds.right() - width - 8))
+        y = max(bounds.top() + 8, min(y, bounds.bottom() - height - 8))
+        return x, y
+
     def _position_bubble(self) -> None:
-        orb_global = self.mapToGlobal(
-            QPoint(int(self.width() - ORB_EDGE_INSET), int(self.height() - ORB_EDGE_INSET))
-        )
+        orb_global = self._orb_global_point()
         width, height = self._bubble.content_size()
         x = orb_global.x() - width + 4
         y = orb_global.y() - height - ORB_GAP - ORB_RADIUS
-
-        screen = QApplication.primaryScreen()
-        if screen is not None:
-            bounds = screen.availableGeometry()
-            x = max(bounds.left() + 8, min(x, bounds.right() - width - 8))
-            y = max(bounds.top() + 8, min(y, bounds.bottom() - height - 8))
-
+        x, y = self._clamp_to_screen(x, y, width, height)
         self._bubble.move(x, y)
+
+    def _position_menu(self) -> None:
+        orb_global = self._orb_global_point()
+        width = self._menu.width()
+        height = self._menu.height()
+        x = orb_global.x() - width + 4
+        y = orb_global.y() - height - MENU_GAP - ORB_RADIUS
+        x, y = self._clamp_to_screen(x, y, width, height)
+        self._menu.move(x, y)
 
     def moveEvent(self, event) -> None:  # noqa: N802
         super().moveEvent(event)
         if self._bubble.isVisible():
             self._position_bubble()
+        if self._menu.isVisible():
+            self._position_menu()
 
     def paintEvent(self, event) -> None:  # noqa: N802
         painter = QPainter(self)
@@ -301,14 +315,54 @@ class GraceWidget(QWidget):
                 event.globalPosition().toPoint() - self._press_pos
             ).manhattanLength()
             if moved <= CLICK_THRESHOLD_PX and self._point_in_orb(event.position().toPoint()):
-                self._show_next_whisper()
+                self._open_menu()
         self._dragging = False
 
-    def _show_next_whisper(self) -> None:
-        text = SAMPLE_WHISPERS[self._whisper_index % len(SAMPLE_WHISPERS)]
-        self._whisper_index += 1
-        self._bubble.show_whisper(text)
+    def _open_menu(self) -> None:
+        if self._menu.isVisible():
+            self._menu.hide()
+            return
+        self._menu.open_near_grace()
+
+    def open_menu_from_hotkey(self) -> None:
+        self._open_menu()
+
+    def _attach_screenshot(self, request: WhisperRequest) -> WhisperRequest:
+        if not request.include_screenshot:
+            return request
+
+        self.hide()
+        self._bubble.hide()
+        QApplication.processEvents()
+        QThread.msleep(120)
+
+        try:
+            png = capture_primary_monitor()
+        except Exception:
+            png = None
+        finally:
+            self.show()
+            present_overlay(self)
+
+        if png is None:
+            return replace(request, include_screenshot=False)
+        return replace(request, screenshot_png=png)
+
+    def _on_whisper_requested(self, request: WhisperRequest) -> None:
+        if self._worker and self._worker.isRunning():
+            return
+
+        self._bubble.show_whisper(LOADING_TEXT)
+        request = self._attach_screenshot(request)
+
+        self._worker = WhisperWorker(request, self)
+        self._worker.finished.connect(self._bubble.show_whisper)
+        self._worker.failed.connect(lambda msg: self._bubble.show_whisper(f"赐福暂无法回应：{msg}"))
+        self._worker.start()
 
     def closeEvent(self, event) -> None:  # noqa: N802
+        if self._worker and self._worker.isRunning():
+            self._worker.wait(1000)
         self._bubble.close()
+        self._menu.close()
         super().closeEvent(event)
