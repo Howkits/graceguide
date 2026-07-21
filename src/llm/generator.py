@@ -14,12 +14,26 @@ from src.logging.whisper_log import log_whisper_session, sanitize_llm_config
 MAX_SENTENCES = 4
 COMBAT_MAX_SENTENCES = 2
 
+_AI_OPENERS = (
+    r"^(您好[！!，,。]?\s*)",
+    r"^(你好[！!，,。]?\s*)",
+    r"^(作为(?:一名)?AI(?:助手)?[，,：:。]?\s*)",
+    r"^(我是(?:你的)?(?:AI)?助手[，,：:。]?\s*)",
+    r"^(根据您的(?:描述|问题)[，,：:。]?\s*)",
+    r"^(希望对你有帮助[！!。]?\s*)",
+    r"^(赐福低语[…\.．]{0,6}\s*)",
+)
+
 
 def _post_process(text: str, *, in_combat: bool = False) -> str:
     max_sentences = COMBAT_MAX_SENTENCES if in_combat else MAX_SENTENCES
     cleaned = text.replace("```", "").strip()
+    for pattern in _AI_OPENERS:
+        cleaned = re.sub(pattern, "", cleaned)
     cleaned = re.sub(r"^[\-*•\d]+[\.\)、]\s*", "", cleaned, flags=re.MULTILINE)
     cleaned = re.sub(r"\n+", " ", cleaned)
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned).strip()
+
     parts = re.split(r"(?<=[。！？])", cleaned)
     sentences = [part.strip() for part in parts if part.strip()]
     if len(sentences) > max_sentences:

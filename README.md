@@ -14,7 +14,7 @@
 
 ## 状态
 
-**当前阶段**：P2 — 热键 + 截图 + 场景规则
+**当前阶段**：P3-A — 语气调优 + 人格对比（vs 裸 ChatGPT 风格）
 
 ## 快速开始
 
@@ -64,6 +64,14 @@ python -m src.main
 ### macOS 热键权限
 
 全局热键（pynput）需要 **系统设置 → 隐私与安全性 → 辅助功能** 中允许运行 GraceGuide 的终端或 Python。
+
+### P3-A 对比测试
+
+```bash
+python tests/run_persona_compare.py
+```
+
+输出：`logs/persona_compare_p3.json` 与 `logs/persona_compare_p3.md`。
 
 ## 会话日志
 
