@@ -18,6 +18,17 @@ preferences:
   last_topic_id: null
   include_screenshot: true
   in_combat: false
+  tts_enabled: true
+  soft_nudge_enabled: true
+tts:
+  enabled: true
+  voice: "zh-CN-YunxiNeural"
+  rate: "+8%"
+soft_nudge:
+  enabled: true
+  idle_seconds: 240
+  death_whisper_threshold: 3
+  cooldown_seconds: 120
 llm:
   provider: deepseek
   base_url: "https://api.deepseek.com"

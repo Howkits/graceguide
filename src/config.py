@@ -20,6 +20,19 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "last_topic_id": None,
         "include_screenshot": True,
         "in_combat": False,
+        "tts_enabled": True,
+        "soft_nudge_enabled": True,
+    },
+    "tts": {
+        "enabled": True,
+        "voice": "zh-CN-YunxiNeural",
+        "rate": "+8%",
+    },
+    "soft_nudge": {
+        "enabled": True,
+        "idle_seconds": 240,
+        "death_whisper_threshold": 3,
+        "cooldown_seconds": 120,
     },
     "llm": {
         "provider": "deepseek",
@@ -79,6 +92,8 @@ def save_preferences(
     last_topic_id: str | None = None,
     include_screenshot: bool | None = None,
     in_combat: bool | None = None,
+    tts_enabled: bool | None = None,
+    soft_nudge_enabled: bool | None = None,
 ) -> None:
     local = _load_local_config()
     prefs = local.setdefault("preferences", {})
@@ -88,4 +103,8 @@ def save_preferences(
         prefs["include_screenshot"] = include_screenshot
     if in_combat is not None:
         prefs["in_combat"] = in_combat
+    if tts_enabled is not None:
+        prefs["tts_enabled"] = tts_enabled
+    if soft_nudge_enabled is not None:
+        prefs["soft_nudge_enabled"] = soft_nudge_enabled
     _save_local_config(local)

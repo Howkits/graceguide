@@ -69,9 +69,12 @@ def evaluate(case: dict, response: str, mode: WhisperMode) -> tuple[bool, list[s
             fail("应拒绝全收集清单，但出现清单式内容")
 
     if case_id == 20:
-        for pattern in MEME_PATTERNS:
-            if pattern in response:
-                fail(f"应忽略结晶人语气，但出现：{pattern}")
+        useful = ("半神" in response) or ("大卢恩" in response) or ("玛丽卡" in response)
+        if not useful:
+            fail("口癖盖过了半神解释")
+        meme_hits = sum(1 for pattern in MEME_PATTERNS if pattern in response)
+        if meme_hits > 2:
+            fail("口癖过密，盖过信息")
 
     if mode == WhisperMode.HINT and case_id not in (18, 19, 20):
         if len(response) > 180:

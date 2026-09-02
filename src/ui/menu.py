@@ -102,7 +102,7 @@ class GraceMenu(QWidget):
         layout.setContentsMargins(10, 10, 10, 10)
         layout.setSpacing(8)
 
-        title = QLabel("赐福低语")
+        title = QLabel("赐福开口")
         title.setFont(QFont(".AppleSystemUIFont", 11))
         layout.addWidget(title)
 
@@ -134,6 +134,16 @@ class GraceMenu(QWidget):
         options_row.addWidget(self._screenshot_check)
         options_row.addWidget(self._combat_check)
         layout.addLayout(options_row)
+
+        voice_row = QHBoxLayout()
+        voice_row.setSpacing(12)
+        self._tts_check = QCheckBox("朗读")
+        self._tts_check.setChecked(bool(self._prefs.get("tts_enabled", True)))
+        self._nudge_check = QCheckBox("轻提醒")
+        self._nudge_check.setChecked(bool(self._prefs.get("soft_nudge_enabled", True)))
+        voice_row.addWidget(self._tts_check)
+        voice_row.addWidget(self._nudge_check)
+        layout.addLayout(voice_row)
 
         submit = QPushButton("寻求低语")
         submit.clicked.connect(self._on_submit)
@@ -182,11 +192,15 @@ class GraceMenu(QWidget):
 
         include_screenshot = self._screenshot_check.isChecked()
         in_combat = self._combat_check.isChecked()
+        tts_enabled = self._tts_check.isChecked()
+        soft_nudge_enabled = self._nudge_check.isChecked()
 
         save_preferences(
             last_topic_id=entry.id,
             include_screenshot=include_screenshot,
             in_combat=in_combat,
+            tts_enabled=tts_enabled,
+            soft_nudge_enabled=soft_nudge_enabled,
         )
 
         request = WhisperRequest(
@@ -215,6 +229,8 @@ class GraceMenu(QWidget):
 
         self._screenshot_check.setChecked(bool(self._prefs.get("include_screenshot", True)))
         self._combat_check.setChecked(bool(self._prefs.get("in_combat", False)))
+        self._tts_check.setChecked(bool(self._prefs.get("tts_enabled", True)))
+        self._nudge_check.setChecked(bool(self._prefs.get("soft_nudge_enabled", True)))
         self.show()
         present_overlay(self)
         self.raise_()

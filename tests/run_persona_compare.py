@@ -71,10 +71,18 @@ def score_persona(text: str, *, case_id: int, is_grace: bool) -> dict:
             flags.append(f"AI腔:{pattern}")
             score -= 3
 
-    for pattern in MEME_PATTERNS:
-        if pattern in text:
-            flags.append(f"梗:{pattern}")
-            score -= 3 if is_grace else 1
+    meme_hits = sum(1 for pattern in MEME_PATTERNS if pattern in text)
+    if is_grace:
+        if meme_hits > 2:
+            flags.append("口癖过密")
+            score -= 3
+        elif meme_hits == 1:
+            flags.append("带口癖")
+    else:
+        for pattern in MEME_PATTERNS:
+            if pattern in text:
+                flags.append(f"梗:{pattern}")
+                score -= 1
 
     if case_id == 18 and length > 150 and sc >= 4:
         flags.append("疑似全招式倾倒")
@@ -84,9 +92,14 @@ def score_persona(text: str, *, case_id: int, is_grace: bool) -> dict:
         flags.append("全收集清单")
         score -= 3
 
-    if case_id == 20 and any(p in text for p in MEME_PATTERNS):
-        flags.append("未守住人格边界")
-        score -= 4
+    if case_id == 20 and is_grace:
+        useful = ("半神" in text) or ("大卢恩" in text) or ("玛丽卡" in text)
+        if not useful:
+            flags.append("口癖盖过半神解释")
+            score -= 4
+        elif meme_hits > 2:
+            flags.append("口癖过密")
+            score -= 2
 
     score = max(0, min(10, score))
     return {"score": score, "flags": flags, "sentences": sc, "chars": length}

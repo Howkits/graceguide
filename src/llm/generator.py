@@ -13,6 +13,17 @@ from src.logging.whisper_log import log_whisper_session, sanitize_llm_config
 
 MAX_SENTENCES = 4
 COMBAT_MAX_SENTENCES = 2
+CATCHPHRASE_INTERVAL = 3
+
+CATCHPHRASES = (
+    "我一定要活下去",
+    "隐藏道路在前",
+    "结晶人",
+    "嘻嘻",
+    "寄了",
+    "轮椅",
+    "逃课",
+)
 
 _AI_OPENERS = (
     r"^(您好[！!，,。]?\s*)",
@@ -23,6 +34,79 @@ _AI_OPENERS = (
     r"^(希望对你有帮助[！!。]?\s*)",
     r"^(赐福低语[…\.．]{0,6}\s*)",
 )
+
+_replies_since_catchphrase = CATCHPHRASE_INTERVAL
+
+
+def reset_catchphrase_state() -> None:
+    global _replies_since_catchphrase
+    _replies_since_catchphrase = CATCHPHRASE_INTERVAL
+
+
+def _catchphrase_hits(text: str) -> list[str]:
+    return [phrase for phrase in CATCHPHRASES if phrase in text]
+
+
+def _strip_catchphrases(text: str) -> str:
+    cleaned = text
+    for phrase in CATCHPHRASES:
+        cleaned = cleaned.replace(phrase, "")
+    cleaned = re.sub(r"[，,]{2,}", "，", cleaned)
+    cleaned = re.sub(r"\s{2,}", " ", cleaned)
+    cleaned = cleaned.strip(" ，,")
+    if cleaned in {"。", "！", "？", ".", "!", "?"}:
+        return ""
+    return cleaned
+
+
+def _keep_first_catchphrase(sentences: list[str]) -> list[str]:
+    kept = False
+    result: list[str] = []
+    for sentence in sentences:
+        hits = _catchphrase_hits(sentence)
+        if not hits:
+            result.append(sentence)
+            continue
+        if kept:
+            stripped = _strip_catchphrases(sentence)
+            if stripped:
+                result.append(stripped if stripped.endswith(("。", "！", "？")) else stripped)
+            continue
+        # Keep only the first catchphrase in this sentence
+        first = hits[0]
+        stripped = sentence
+        for phrase in CATCHPHRASES:
+            if phrase == first:
+                continue
+            stripped = stripped.replace(phrase, "")
+        stripped = re.sub(r"[，,]{2,}", "，", stripped).strip(" ，,")
+        if stripped:
+            result.append(stripped)
+        kept = True
+    return result
+
+
+def _limit_catchphrases(sentences: list[str], *, in_combat: bool) -> list[str]:
+    global _replies_since_catchphrase
+    joined = "".join(sentences)
+    hits = _catchphrase_hits(joined)
+
+    if in_combat and hits:
+        limited = [_strip_catchphrases(s) for s in sentences]
+        _replies_since_catchphrase += 1
+        return [s for s in limited if s]
+
+    if not hits:
+        _replies_since_catchphrase += 1
+        return sentences
+
+    if _replies_since_catchphrase < CATCHPHRASE_INTERVAL:
+        limited = [_strip_catchphrases(s) for s in sentences]
+        _replies_since_catchphrase += 1
+        return [s for s in limited if s]
+
+    _replies_since_catchphrase = 0
+    return _keep_first_catchphrase(sentences)
 
 
 def _post_process(text: str, *, in_combat: bool = False) -> str:
@@ -36,9 +120,25 @@ def _post_process(text: str, *, in_combat: bool = False) -> str:
 
     parts = re.split(r"(?<=[。！？])", cleaned)
     sentences = [part.strip() for part in parts if part.strip()]
+    if not sentences:
+        return "此处赐福未能看清，不妨再试一次。"
+
+    # First sentence must stay useful: strip catchphrases from it if it has little else
+    first_hits = _catchphrase_hits(sentences[0])
+    if first_hits:
+        stripped_first = _strip_catchphrases(sentences[0])
+        if len(stripped_first) < 8 and len(sentences) > 1:
+            sentences = sentences[1:] + sentences[:1]
+        elif stripped_first:
+            sentences[0] = stripped_first if stripped_first.endswith(("。", "！", "？")) else stripped_first + "。"
+
+    sentences = _limit_catchphrases(sentences, in_combat=in_combat)
+    sentences = [s for s in sentences if s]
     if len(sentences) > max_sentences:
         sentences = sentences[:max_sentences]
-    return "".join(sentences) if sentences else "此处赐福未能看清，不妨再试一次。"
+    joined = "".join(sentences) if sentences else "此处赐福未能看清，不妨再试一次。"
+    joined = re.sub(r"[。]{2,}", "。", joined)
+    return joined
 
 
 class WhisperGenerator:

@@ -14,7 +14,7 @@
 
 ## 状态
 
-**当前阶段**：P3-A — 语气调优 + 人格对比（vs 裸 ChatGPT 风格）
+**当前阶段**：赐福开口 — Quin 味道（文字 + 朗读，先打动自己）
 
 ## 快速开始
 
@@ -54,6 +54,8 @@ python -m src.main
 | **选择对象 + 寻求低语** | 调用 DeepSeek 生成真实回答 |
 | **附带截图** | 提交时截取主屏并随请求发送（需 `vision_enabled: true`） |
 | **战斗中** | 回复限制为最多 2 句，极简可执行 |
+| **朗读** | 生成后用中文神经 TTS 读出低语（可关） |
+| **轻提醒** | 长时间无操作会说一句；同一 Boss 战斗中连问 3 次会补一句（可关） |
 | **拖拽光点** | 移动窗口位置（自动保存） |
 | **鼠标悬停文字** | 暂停淡出 |
 | **右键点击光点** | 退出 |
@@ -102,6 +104,15 @@ screenshot:
   enabled: true
   max_width: 1280
 
+tts:
+  enabled: true
+  voice: "zh-CN-YunxiNeural"
+  rate: "+8%"
+
+soft_nudge:
+  enabled: true
+  idle_seconds: 240
+
 llm:
   vision_enabled: true   # 关闭则仅文本，不发送截图
 ```
@@ -109,7 +120,7 @@ llm:
 ## 技术栈
 
 - Python 3.11+ / PyQt6
-- pynput（全局热键）+ mss（截图）
+- pynput（全局热键）+ mss（截图）+ edge-tts（朗读）
 - 法环知识库 RAG + DeepSeek V4 Flash
 - 屏幕截图 + 外部 overlay（非侵入，不读内存）
 

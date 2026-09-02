@@ -27,12 +27,13 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import QApplication, QWidget
 
+from src.config import load_config
 from src.input.screenshot import capture_primary_monitor
 from src.knowledge.rag import KnowledgeBase
 from src.llm.types import WhisperRequest
 from src.ui.menu import GraceMenu
 from src.ui.window_utils import apply_overlay_window, present_overlay
-from src.ui.worker import WhisperWorker
+from src.ui.worker import TtsWorker, WhisperWorker
 
 ORB_RADIUS = 14
 ORB_GLOW_RADIUS = 34
@@ -47,6 +48,8 @@ CLICK_THRESHOLD_PX = 6
 FADE_IN_MS = 380
 FADE_OUT_MS = 420
 LOADING_TEXT = "赐福凝望中……"
+IDLE_NUDGE = "还在吗兄弟，赐福还亮着。别在这发呆太久。"
+DEATH_NUDGE = "寄了是吧。起来，这把看清再上。"
 
 
 def _draw_grace_orb(painter: QPainter, center: QPointF, radius: float, glow: float) -> None:
@@ -205,7 +208,14 @@ class GraceWidget(QWidget):
         self._drag_offset = QPoint()
         self._press_pos = QPoint()
         self._worker: WhisperWorker | None = None
+        self._tts_worker: TtsWorker | None = None
         self._knowledge = KnowledgeBase()
+        self._speaking = False
+        self._speak_glow = 1.0
+        self._last_request: WhisperRequest | None = None
+        self._combat_counts: dict[str, int] = {}
+        self._nudge_cooldown = False
+        self._pending_nudge: str | None = None
 
         self.setFixedSize(COMPACT_WIDTH, COMPACT_HEIGHT)
         apply_overlay_window(self)
@@ -219,8 +229,23 @@ class GraceWidget(QWidget):
         self._anim_timer.timeout.connect(self._tick_animation)
         self._anim_timer.start(33)
 
+        nudge_cfg = load_config().get("soft_nudge", {})
+        idle_ms = max(30, int(nudge_cfg.get("idle_seconds", 240))) * 1000
+        self._idle_timer = QTimer(self)
+        self._idle_timer.setSingleShot(True)
+        self._idle_timer.timeout.connect(self._on_idle_nudge)
+        self._idle_timer.start(idle_ms)
+
+        self._nudge_cooldown_timer = QTimer(self)
+        self._nudge_cooldown_timer.setSingleShot(True)
+        self._nudge_cooldown_timer.timeout.connect(self._clear_nudge_cooldown)
+
     def _tick_animation(self) -> None:
         self._phase += 0.04
+        if self._speaking:
+            self._speak_glow = min(1.85, self._speak_glow + 0.06)
+        else:
+            self._speak_glow = max(1.0, self._speak_glow - 0.04)
         self.update()
 
     def _orb_center(self) -> QPointF:
@@ -282,10 +307,11 @@ class GraceWidget(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
         center, radius = self._orb_rect()
-        glow = 1.0 + math.sin(self._phase * 1.1) * 0.12
+        glow = (1.0 + math.sin(self._phase * 1.1) * 0.12) * self._speak_glow
         _draw_grace_orb(painter, center, radius, glow)
 
     def mousePressEvent(self, event: QMouseEvent) -> None:  # noqa: N802
+        self._note_interaction()
         if event.button() == Qt.MouseButton.RightButton:
             if self._on_request_quit:
                 self._on_request_quit()
@@ -325,7 +351,95 @@ class GraceWidget(QWidget):
         self._menu.open_near_grace()
 
     def open_menu_from_hotkey(self) -> None:
+        self._note_interaction()
         self._open_menu()
+
+    def _prefs(self) -> dict:
+        return load_config().get("preferences", {})
+
+    def _soft_nudge_on(self) -> bool:
+        prefs = self._prefs()
+        if not prefs.get("soft_nudge_enabled", True):
+            return False
+        cfg = load_config().get("soft_nudge", {})
+        return bool(cfg.get("enabled", True))
+
+    def _note_interaction(self) -> None:
+        cfg = load_config().get("soft_nudge", {})
+        idle_ms = max(30, int(cfg.get("idle_seconds", 240))) * 1000
+        self._idle_timer.start(idle_ms)
+
+    def _clear_nudge_cooldown(self) -> None:
+        self._nudge_cooldown = False
+
+    def _start_cooldown(self) -> None:
+        self._nudge_cooldown = True
+        cfg = load_config().get("soft_nudge", {})
+        cooldown_ms = max(30, int(cfg.get("cooldown_seconds", 120))) * 1000
+        self._nudge_cooldown_timer.start(cooldown_ms)
+
+    def _speak_text(self, text: str) -> None:
+        if not self._prefs().get("tts_enabled", True):
+            return
+        if not load_config().get("tts", {}).get("enabled", True):
+            return
+        if not text or text == LOADING_TEXT:
+            return
+        if self._tts_worker and self._tts_worker.isRunning():
+            return
+        self._speaking = True
+        self._tts_worker = TtsWorker(text, self)
+        self._tts_worker.finished.connect(self._on_tts_finished)
+        self._tts_worker.start()
+
+    def _on_tts_finished(self) -> None:
+        self._speaking = False
+        pending = self._pending_nudge
+        self._pending_nudge = None
+        if pending:
+            QTimer.singleShot(400, lambda: self._deliver_nudge(pending))
+
+    def _deliver_nudge(self, text: str) -> None:
+        if not self._soft_nudge_on() or self._nudge_cooldown:
+            return
+        self._bubble.show_whisper(text)
+        self._speak_text(text)
+        self._start_cooldown()
+        self._note_interaction()
+
+    def _on_idle_nudge(self) -> None:
+        if self._prefs().get("in_combat", False):
+            self._note_interaction()
+            return
+        if self._menu.isVisible() or (self._worker and self._worker.isRunning()):
+            self._note_interaction()
+            return
+        self._deliver_nudge(IDLE_NUDGE)
+
+    def _on_whisper_ready(self, text: str) -> None:
+        self._bubble.show_whisper(text)
+        self._note_interaction()
+        self._maybe_queue_death_nudge()
+        tts_on = self._prefs().get("tts_enabled", True) and load_config().get("tts", {}).get("enabled", True)
+        if tts_on:
+            self._speak_text(text)
+            return
+        pending = self._pending_nudge
+        self._pending_nudge = None
+        if pending:
+            QTimer.singleShot(800, lambda: self._deliver_nudge(pending))
+
+    def _maybe_queue_death_nudge(self) -> None:
+        request = self._last_request
+        if request is None or not request.in_combat:
+            return
+        if not self._soft_nudge_on() or self._nudge_cooldown:
+            return
+        count = self._combat_counts.get(request.topic_id, 0) + 1
+        self._combat_counts[request.topic_id] = count
+        threshold = int(load_config().get("soft_nudge", {}).get("death_whisper_threshold", 3))
+        if count > 0 and count % threshold == 0:
+            self._pending_nudge = DEATH_NUDGE
 
     def _attach_screenshot(self, request: WhisperRequest) -> WhisperRequest:
         if not request.include_screenshot:
@@ -352,17 +466,24 @@ class GraceWidget(QWidget):
         if self._worker and self._worker.isRunning():
             return
 
+        self._note_interaction()
+        self._last_request = request
         self._bubble.show_whisper(LOADING_TEXT)
         request = self._attach_screenshot(request)
+        self._last_request = request
 
         self._worker = WhisperWorker(request, self)
-        self._worker.finished.connect(self._bubble.show_whisper)
-        self._worker.failed.connect(lambda msg: self._bubble.show_whisper(f"赐福暂无法回应：{msg}"))
+        self._worker.finished.connect(self._on_whisper_ready)
+        self._worker.failed.connect(lambda msg: self._on_whisper_ready(f"赐福暂无法回应：{msg}"))
         self._worker.start()
 
     def closeEvent(self, event) -> None:  # noqa: N802
+        self._idle_timer.stop()
+        self._nudge_cooldown_timer.stop()
         if self._worker and self._worker.isRunning():
             self._worker.wait(1000)
+        if self._tts_worker and self._tts_worker.isRunning():
+            self._tts_worker.wait(500)
         self._bubble.close()
         self._menu.close()
         super().closeEvent(event)

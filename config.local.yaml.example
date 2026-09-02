@@ -8,3 +8,11 @@ llm:
 #   model: "deepseek-v4-flash"
 #   max_tokens: 120
 #   temperature: 0.4
+
+# 可选：朗读与轻提醒
+# tts:
+#   enabled: true
+#   voice: "zh-CN-YunxiNeural"
+# preferences:
+#   tts_enabled: true
+#   soft_nudge_enabled: true
